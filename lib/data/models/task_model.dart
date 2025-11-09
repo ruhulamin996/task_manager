@@ -15,14 +15,14 @@ class TaskModel {
     required this.createdDate,
   });
 
-  factory TaskModel.fromJson(Map<String, dynamic> jsonData){
+  factory TaskModel.fromJson(Map<String, dynamic> jsonData) {
     return TaskModel(
-        id: jsonData['_id'],
-        title: jsonData['title'],
-        description: jsonData['description'],
-        status: jsonData['status'],
-        email: jsonData['email'],
-        createdDate: jsonData['createdDate']
+      id: jsonData['_id'],
+      title: jsonData['title'],
+      description: jsonData['description'],
+      status: jsonData['status'],
+      email: jsonData['email'],
+      createdDate: jsonData['createdDate'],
     );
   }
 }

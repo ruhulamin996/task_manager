@@ -21,6 +21,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   bool _loginProgress = false;
+  bool _showPassword = true;
 
   @override
   Widget build(BuildContext context) {
@@ -61,8 +62,18 @@ class _SignInScreenState extends State<SignInScreen> {
                     TextFormField(
                       controller: _passwordController,
                       textInputAction: TextInputAction.done,
-                      obscureText: true,
-                      decoration: InputDecoration(hintText: 'Password'),
+                      obscureText: _showPassword,
+                      decoration: InputDecoration(
+                        hintText: 'Password',
+                      suffixIcon: IconButton(
+                        icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () {
+                          setState(() {
+                            _showPassword = !_showPassword;
+                          });
+                        },
+                      ),
+                      ),
                       validator: (String? value) {
                         if ((value?.length ?? 0) <= 5) {
                           return 'Enter your password more than 6 letters';
@@ -141,25 +152,25 @@ class _SignInScreenState extends State<SignInScreen> {
       "email": _emailController.text.trim(),
       "password": _passwordController.text,
     };
+
     final ApiResponse response = await ApiCaller.postRequest(
       url: Urls.loginUrl,
       body: requestBody,
     );
+
     if (response.isSuccess && response.responseData['status'] == 'success') {
       UserModel model = UserModel.fromJson(response.responseData['data']);
       String token = response.responseData['token'];
-
       await AuthController.saveUserData(model, token);
 
-      await
-      Navigator.pushNamedAndRemoveUntil(
-        context, '/dashboard', (predicate) => false,
-      );
+      Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
+      showSnackBarMassage(context, 'Successfully Logged In');
     } else {
-      _loginProgress = false;
-      setState(() {});
       showSnackBarMassage(context, response.errorMessage!);
     }
+
+    _loginProgress = false;
+    setState(() {});
   }
 
   @override

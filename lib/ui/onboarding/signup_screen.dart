@@ -14,12 +14,12 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _fNameController = TextEditingController();
   final TextEditingController _lNameController = TextEditingController();
   final TextEditingController _mNumberController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   bool _signupInProgress = false;
 
@@ -98,7 +98,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     TextFormField(
                       controller: _passwordController,
                       textInputAction: TextInputAction.done,
-                      obscureText: true,
+                      obscureText: false,
                       decoration: InputDecoration(hintText: 'Password'),
                       validator: (String? value) {
                         if ((value?.length ?? 0) <= 5) {
@@ -163,6 +163,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _signUp() async {
     _signupInProgress = true;
     setState(() {});
+
     Map<String, dynamic> requestBody = {
       "email": _emailController.text.trim(),
       "firstName": _fNameController.text.trim(),
@@ -170,22 +171,21 @@ class _SignupScreenState extends State<SignupScreen> {
       "mobile": _mNumberController.text.trim(),
       "password": _passwordController.text,
     };
+
     final ApiResponse response = await ApiCaller.postRequest(
       url: Urls.registrationUrl,
       body: requestBody,
     );
 
-    if (response.isSuccess) {
+    if (response.isSuccess){
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+      showSnackBarMassage(context, 'Successfully Registered');
       _clearTextFields();
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/login',
-        (protected) => false,
-      );
-      showSnackBarMassage(context, 'Registration success! Please login now');
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
+
+
 
     _signupInProgress = false;
     setState(() {});

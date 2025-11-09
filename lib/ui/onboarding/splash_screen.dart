@@ -22,9 +22,6 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3)); // ⏱️ 3 seconds delay যথেষ্ট
 
     final bool isLoggedIn = await AuthController.isLoggedIn();
-
-    if (!mounted) return; // ✅ important: ensures context is valid
-
     if (isLoggedIn) {
       await AuthController.getUserData();
       Navigator.pushReplacementNamed(context, '/dashboard');

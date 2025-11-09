@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager/data/models/task_model.dart';
+import 'package:intl/intl.dart';
+import 'package:task_manager/data/services/api_caller.dart';
 import 'package:task_manager/data/utils/urls.dart';
 import 'package:task_manager/ui/widget/snackbar_massage.dart';
-import 'package:intl/intl.dart';
-
-import '../../data/models/task_model.dart';
-import '../../data/services/api_caller.dart';
 
 class TaskCard extends StatefulWidget {
   const TaskCard({
@@ -14,7 +13,7 @@ class TaskCard extends StatefulWidget {
   });
 
   final TaskModel taskModel;
-  final VoidCallback refreshParent;
+  final Function refreshParent;
 
   @override
   State<TaskCard> createState() => _TaskCardState();
@@ -22,6 +21,7 @@ class TaskCard extends StatefulWidget {
 
 class _TaskCardState extends State<TaskCard> {
   bool _updateLoadingProgress = false;
+  bool _deleteLoadingProgress = false;
 
   @override
   Widget build(BuildContext context) {
@@ -114,31 +114,24 @@ class _TaskCardState extends State<TaskCard> {
     return ListTile(
       title: Text(status),
       onTap: () {
+        Navigator.pop(context);
         _updateTaskStatus(status);
       },
       trailing: widget.taskModel.status == status ? const Icon(Icons.done) : null,
     );
   }
 
-  Future<void> _updateTaskStatus(String newStatus) async {
-    if (widget.taskModel.status == newStatus) {
-      return;
-    }
-
-    Navigator.pop(context);
-
+  Future<void> _updateTaskStatus(String status) async {
     _updateLoadingProgress = true;
     setState(() {});
 
     final ApiResponse response = await ApiCaller.getRequest(
-      url: Urls.updateTaskStatusUrl(widget.taskModel.id, newStatus),
+      url: Urls.updateTaskStatusUrl(widget.taskModel.id, status),
     );
 
-    print("Response raw: ${response.responseData}");
-
     if (response.isSuccess) {
+      showSnackBarMassage(context, 'Task status updated successfully');
       widget.refreshParent();
-      showSnackBarMassage(context, 'Status updated successfully');
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
@@ -148,7 +141,7 @@ class _TaskCardState extends State<TaskCard> {
   }
 
   Future<void> _deleteTask() async {
-    _updateLoadingProgress = true;
+    _deleteLoadingProgress = true;
     setState(() {});
 
     final ApiResponse response = await ApiCaller.getRequest(
@@ -156,10 +149,14 @@ class _TaskCardState extends State<TaskCard> {
     );
 
     if (response.isSuccess) {
-      widget.refreshParent();
       showSnackBarMassage(context, 'Task deleted successfully');
+      widget.refreshParent();
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
+
+    _deleteLoadingProgress = false;
+    setState(() {});
   }
+
 }

@@ -4,10 +4,10 @@ class UserModel {
   final String firstName;
   final String lastName;
   final String mobile;
-  final String photo;
 
-
-  String get fullName => '$firstName $lastName';
+  String get fullName {
+    return '$firstName $lastName';
+  }
 
   UserModel({
     required this.id,
@@ -15,22 +15,20 @@ class UserModel {
     required this.firstName,
     required this.lastName,
     required this.mobile,
-    required this.photo,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> jsonData){
+  factory UserModel.fromJson(Map<String, dynamic> jsonData) {
     return UserModel(
-        id: jsonData['_id'],
-        email: jsonData['email'],
-        firstName: jsonData['firstName'],
-        lastName: jsonData['lastName'],
-        mobile: jsonData['mobile'],
-        photo: jsonData['photo']
+      id: jsonData['_id'],
+      email: jsonData['email'],
+      firstName: jsonData['firstName'],
+      lastName: jsonData['lastName'],
+      mobile: jsonData['mobile'],
     );
   }
 
-  Map<String, dynamic> toJson(){
-    return{
+  Map<String, dynamic> toJson() {
+    return {
       '_id' : id,
       'email' : email,
       'firstName' : firstName,

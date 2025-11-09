@@ -113,7 +113,7 @@ class MyApp extends StatelessWidget {
         '/update-profile' : (context) => UpdateProfileScreen(),
         '/email-verify' : (context) => EmailVerifyScreen(),
         '/pin-verify' : (context) => PinVerifyScreen(),
-        '/password' : (context) => SetPasswordScreen()
+        '/password' : (context) => SetPasswordScreen(),
       },
     );
   }

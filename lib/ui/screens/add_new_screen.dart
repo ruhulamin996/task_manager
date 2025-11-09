@@ -66,9 +66,7 @@ class _AddNewScreenState extends State<AddNewScreen> {
                   ),
                   Visibility(
                     visible: _loadingProgress == false,
-                    replacement: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    replacement: Center(child: CircularProgressIndicator()),
                     child: FilledButton(
                       onPressed: _onTapAddTask,
                       child: Text('Add'),
@@ -94,10 +92,10 @@ class _AddNewScreenState extends State<AddNewScreen> {
     setState(() {});
 
     Map<String, dynamic> requestBody = {
-      "title": _titleController.text.trim(),
-      "description": _descriptionController.text.trim(),
-      "status": "New",
-      "createdDate": DateTime.now().toIso8601String(),
+      'title': _titleController.text.trim(),
+      'description': _descriptionController.text.trim(),
+      'status': 'New',
+      'createdDate': DateTime.now().toString(),
     };
 
     final ApiResponse response = await ApiCaller.postRequest(
@@ -105,12 +103,13 @@ class _AddNewScreenState extends State<AddNewScreen> {
       body: requestBody,
     );
 
-    if (response.isSuccess) {
+    if (response.isSuccess && response.responseData['status'] == 'success') {
       showSnackBarMassage(context, 'Task added successfully');
+      Navigator.pop(context, true);
+
       _titleController.clear();
       _descriptionController.clear();
 
-      Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
@@ -118,6 +117,8 @@ class _AddNewScreenState extends State<AddNewScreen> {
     _loadingProgress == false;
     setState(() {});
   }
+
+
 
   @override
   void dispose() {

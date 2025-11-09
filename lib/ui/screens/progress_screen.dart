@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
+import 'package:task_manager/data/utils/urls.dart';
 import 'package:task_manager/ui/widget/screen_background.dart';
 import 'package:task_manager/ui/widget/snackbar_massage.dart';
 import 'package:task_manager/ui/widget/task_card.dart';
-import 'package:task_manager/ui/widget/task_statue_counting.dart';
-
-import '../../data/utils/urls.dart';
 
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key});
@@ -16,7 +14,6 @@ class ProgressScreen extends StatefulWidget {
 }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-
   bool _loadingTaskProgress = false;
   List<TaskModel> _progressTaskList = [];
 
@@ -36,8 +33,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     if (response.isSuccess) {
       List<TaskModel> list = [];
-      for (Map<String, dynamic> jsonData in response.responseData['data']) {
-        list.add(TaskModel.fromJson(jsonData));
+      for (Map<String, dynamic> item in response.responseData['data']) {
+        list.add(TaskModel.fromJson(item));
       }
       _progressTaskList = list;
     } else {
@@ -60,15 +57,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Expanded(
                 child: Visibility(
                   visible: _loadingTaskProgress == false,
-                  replacement: Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  replacement: Center(child: CircularProgressIndicator()),
                   child: ListView.separated(
                     itemCount: _progressTaskList.length,
                     itemBuilder: (context, index) {
                       return TaskCard(
                         taskModel: _progressTaskList[index],
-                        refreshParent: (){
+                        refreshParent: () {
                           _getProgressTask();
                         },
                       );

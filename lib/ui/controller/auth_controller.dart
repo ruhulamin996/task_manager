@@ -1,27 +1,26 @@
 import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_manager/data/models/user_model.dart';
-
 
 class AuthController {
 
   static const String _accessTokenKey = 'token';
   static const String _userModelKey = 'user';
 
+
   static String? accessToken;
   static UserModel? userModel;
 
-  static Future<void> saveUserData(UserModel model, String token) async {
-    final SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  static Future<void> saveUserData (UserModel model, String token) async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     await sharedPreferences.setString(_accessTokenKey, token);
     await sharedPreferences.setString(_userModelKey, jsonEncode(model.toJson()));
     accessToken = token;
     userModel = model;
   }
 
-  static Future<void> updateUserData(UserModel model) async {
-    final SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  static Future<void> updateUserData (UserModel model) async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     await sharedPreferences.setString(_userModelKey, jsonEncode(model.toJson()));
     userModel = model;
   }
@@ -36,8 +35,13 @@ class AuthController {
     }
   }
 
+  static Future<void> clearUserData() async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    await sharedPreferences.clear();
+  }
+
   static Future<bool> isLoggedIn() async {
-    final SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     String? token = sharedPreferences.getString(_accessTokenKey);
     if (token != null) {
       return true;
@@ -46,9 +50,5 @@ class AuthController {
     }
   }
 
-  static Future<void> clearUserData() async {
-    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-    await sharedPreferences.clear();
-  }
 
 }

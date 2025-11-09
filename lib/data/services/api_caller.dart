@@ -1,8 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart';
 import 'package:logger/logger.dart';
-import 'package:task_manager/main.dart';
 import 'package:task_manager/ui/controller/auth_controller.dart';
 
 class ApiCaller {
@@ -13,43 +11,39 @@ class ApiCaller {
       Uri uri = Uri.parse(url);
 
       _logRequest(url);
-      Response response = await get(uri, headers: {
-        'token': AuthController.accessToken ?? ''
-      });
+      Response response = await get(
+        uri,
+        headers: {'token': AuthController.accessToken ?? ''},
+      );
       _logResponse(url, response);
+
+      //print(url);
+      //print(response.statusCode);
+      //print(response.body);
 
       final int statusCode = response.statusCode;
 
       if (statusCode == 200) {
-        // SUCCESS
+        //Success
         final decodedData = jsonDecode(response.body);
         return ApiResponse(
           isSuccess: true,
           responseCode: statusCode,
           responseData: decodedData,
         );
-      } else if (statusCode == 401) {
-        await _moveToLogin();
-        return ApiResponse(
-          isSuccess: false,
-          responseCode: statusCode,
-          errorMessage: 'Un-authorize',
-          responseData: null,
-        );
       } else {
-        // FAILED
+        // Failed
         final decodedData = jsonDecode(response.body);
         return ApiResponse(
-          isSuccess: false,
+          isSuccess: true,
           responseCode: statusCode,
           responseData: decodedData,
-          errorMessage: decodedData['data'],
         );
       }
     } on Exception catch (e) {
       return ApiResponse(
         isSuccess: false,
-        responseCode: -1,
+        responseCode: 500,
         responseData: null,
         errorMessage: e.toString(),
       );
@@ -64,47 +58,43 @@ class ApiCaller {
       Uri uri = Uri.parse(url);
 
       _logRequest(url, body: body);
-      Response response = await post(uri,
+      Response response = await post(
+        uri,
         headers: {
-          'content-type': 'application/json',
-          'token': AuthController.accessToken ?? ''
+          'Content-Type': 'application/json',
+          'token': AuthController.accessToken ?? '',
         },
         body: jsonEncode(body),
       );
       _logResponse(url, response);
 
+      //print(url);
+      //print(response.statusCode);
+      //print(response.body);
+
       final int statusCode = response.statusCode;
 
       if (statusCode == 200 || statusCode == 201) {
-        // SUCCESS
+        //Success
         final decodedData = jsonDecode(response.body);
         return ApiResponse(
           isSuccess: true,
           responseCode: statusCode,
           responseData: decodedData,
         );
-      } else if (statusCode == 401) {
-        await _moveToLogin();
-        return ApiResponse(
-          isSuccess: false,
-          responseCode: statusCode,
-          errorMessage: 'Un-authorize',
-          responseData: null,
-        );
       } else {
-        // FAILED
+        // Failed
         final decodedData = jsonDecode(response.body);
         return ApiResponse(
-          isSuccess: false,
+          isSuccess: true,
           responseCode: statusCode,
           responseData: decodedData,
-          errorMessage: decodedData['data'],
         );
       }
     } on Exception catch (e) {
       return ApiResponse(
         isSuccess: false,
-        responseCode: -1,
+        responseCode: 500,
         responseData: null,
         errorMessage: e.toString(),
       );
@@ -114,24 +104,15 @@ class ApiCaller {
   static void _logRequest(String url, {Map<String, dynamic>? body}) {
     _logger.i(
       'URL => $url\n'
-          'Request Body: $body',
+      'BODY => $body',
     );
   }
 
   static void _logResponse(String url, Response response) {
     _logger.i(
       'URL => $url\n'
-          'Status Code: ${response.statusCode}\n'
-          'Body: ${response.body}',
-    );
-  }
-
-  static Future<void> _moveToLogin() async {
-    await AuthController.clearUserData();
-    Navigator.pushNamedAndRemoveUntil(
-      MyApp.navigator.currentContext!,
-      '/login',
-      (route) => false,
+      'STATUS CODE => ${response.statusCode}\n'
+      'RESPONSE BODY => ${response.body}',
     );
   }
 }
@@ -146,6 +127,6 @@ class ApiResponse {
     required this.isSuccess,
     required this.responseCode,
     required this.responseData,
-    this.errorMessage = 'Something went wrong',
+    this.errorMessage = 'Something went wrong!',
   });
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_manager/data/models/status_count.dart';
+import 'package:task_manager/data/models/status_count_model.dart';
 import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
 import 'package:task_manager/data/utils/urls.dart';
@@ -18,17 +18,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _loadingProgress = false;
   bool _loadingTaskProgress = false;
-  List<StatusCount> _statusCountList = [];
-  List<TaskModel> _taskList = [];
+  List<StatusCountModel> _statusCountList = [];
+  List<TaskModel> _newTaskList = [];
 
   @override
   void initState() {
     super.initState();
-    _getTaskCount();
-    _getNewTask();
+    _getStatusCount();
+    _getAllNewTask();
   }
 
-  Future<void> _getTaskCount() async {
+  Future<void> _getStatusCount() async {
     _loadingProgress = true;
     setState(() {});
 
@@ -37,9 +37,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     if (response.isSuccess) {
-      _statusCountList = (response.responseData['data'] as List)
-          .map((jsonData) => StatusCount.fromJson(jsonData))
-          .toList();
+      List<StatusCountModel> list = [];
+      for (Map<String, dynamic> item in response.responseData['data']) {
+        list.add(StatusCountModel.fromJson(item));
+      }
+      _statusCountList = list;
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
@@ -48,20 +50,20 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  Future<void> _getNewTask() async {
+  Future<void> _getAllNewTask() async {
     _loadingTaskProgress = true;
     setState(() {});
 
     final ApiResponse response = await ApiCaller.getRequest(
-      url: Urls.newTaskListUrl,
+      url: Urls.newTaskListUrl
     );
 
     if (response.isSuccess) {
       List<TaskModel> list = [];
-      for (Map<String, dynamic> jsonData in response.responseData['data']) {
-        list.add(TaskModel.fromJson(jsonData));
+      for (Map<String, dynamic> item in response.responseData['data']) {
+        list.add(TaskModel.fromJson(item));
       }
-      _taskList = list;
+      _newTaskList = list;
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }
@@ -93,31 +95,33 @@ class _HomeScreenState extends State<HomeScreen> {
                         count: _statusCountList[index].count,
                       );
                     },
-                    separatorBuilder: (context, index) => SizedBox(width: 5),
+                    separatorBuilder: (context, index) {
+                      return SizedBox(width: 4);
+                    },
                   ),
                 ),
               ),
 
               Expanded(
-                child: Visibility(
-                  visible: _loadingTaskProgress == false,
-                  replacement: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  child: ListView.separated(
-                    itemCount: _taskList.length,
-                    itemBuilder: (context, index) {
-                      return TaskCard(
-                        taskModel: _taskList[index],
-                        refreshParent: (){
-                          _getNewTask();
-                        },
-                      );
-                    },
-                    separatorBuilder: (context, index) => SizedBox(height: 3),
-                  ),
-                ),
-              ),
+                  child: Visibility(
+                    visible: _loadingTaskProgress == false,
+                    replacement: Center(child: CircularProgressIndicator()),
+                    child: ListView.separated(
+                      itemCount: _newTaskList.length,
+                      itemBuilder: (context, index) {
+                        return TaskCard(
+                          taskModel: _newTaskList[index],
+                          refreshParent: () {
+                            _getAllNewTask();
+                            _getStatusCount();
+                          },
+                        );
+                      },
+                      separatorBuilder: (context, index) {
+                        return SizedBox(height: 10);
+                      }),
+                  )
+              )
             ],
           ),
         ),
@@ -125,7 +129,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.pushNamed(context, '/add-new');
+          Navigator.pushNamed(context, '/add-new').then((value){
+            if (value == true){
+              _getAllNewTask();
+              _getStatusCount();
+            }
+          });
         },
         child: Icon(Icons.add),
         backgroundColor: Colors.blue,

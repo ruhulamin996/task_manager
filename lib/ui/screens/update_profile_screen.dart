@@ -6,13 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:task_manager/data/models/user_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
+import 'package:task_manager/data/utils/urls.dart';
 import 'package:task_manager/ui/controller/auth_controller.dart';
 import 'package:task_manager/ui/widget/custom_toolbar.dart';
 import 'package:task_manager/ui/widget/photo_picker_field.dart';
 import 'package:task_manager/ui/widget/screen_background.dart';
 import 'package:task_manager/ui/widget/snackbar_massage.dart';
-
-import '../../data/utils/urls.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
   const UpdateProfileScreen({super.key});
@@ -36,13 +35,11 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   void initState() {
     super.initState();
 
-    UserModel user = AuthController.userModel!;
-
-    _emailController.text = user.email;
-    _fNameController.text = user.firstName;
-    _lNameController.text = user.lastName;
-    _mNumberController.text = user.mobile;
-    //_passwordController.text = user.password;
+    UserModel model = AuthController.userModel!;
+    _emailController.text = model.email;
+    _fNameController.text = model.firstName;
+    _lNameController.text = model.lastName;
+    _mNumberController.text = model.mobile;
   }
 
   bool _updateProfileLoading = false;
@@ -133,7 +130,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                       visible: _updateProfileLoading == false,
                       replacement: Center(child: CircularProgressIndicator()),
                       child: FilledButton(
-                        onPressed: _updateProfile,
+                        onPressed: _onTabUpdateButton,
                         child: Icon(Icons.arrow_circle_right_outlined),
                       ),
                     ),
@@ -147,33 +144,27 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     );
   }
 
-  void _updateProfile() {
+  void _onTabUpdateButton() {
     if (_formKey.currentState!.validate()) {
-      _updateProfileData();
+      _updateProfile();
     }
   }
 
-  Future<void> _updateProfileData() async {
+  Future<void> _updateProfile() async {
     _updateProfileLoading = true;
     setState(() {});
 
-    final Map<String, dynamic> requestBody = {
-      "email": _emailController.text.trim(),
+    Map<String, dynamic> requestBody = {
+      "email": _emailController.text,
       "firstName": _fNameController.text.trim(),
       "lastName": _lNameController.text.trim(),
       "mobile": _mNumberController.text.trim(),
+
+      if (_passwordController.text.isNotEmpty)
+        "password": _passwordController.text,
+
     };
 
-    if (_passwordController.text.isNotEmpty) {
-      requestBody['password'] = _passwordController.text;
-    }
-
-    String? photoData;
-    if (_selectedImage != null) {
-      List<int> imageBytes = await _selectedImage!.readAsBytes();
-      photoData = jsonEncode(imageBytes);
-      requestBody['photo'] = photoData;
-    }
 
     final ApiResponse response = await ApiCaller.postRequest(
       url: Urls.profileUpdateUrl,
@@ -182,19 +173,17 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
     if (response.isSuccess) {
       _passwordController.clear();
-
       UserModel model = UserModel(
-          id: AuthController.userModel!.id,
-          email: _emailController.text.trim(),
-          firstName: _fNameController.text.trim(),
-          lastName: _lNameController.text.trim(),
-          mobile: _mNumberController.text.trim(),
-          photo: photoData ?? AuthController.userModel!.photo,
+        id: AuthController.userModel!.id,
+        email: _emailController.text,
+        firstName: _fNameController.text,
+        lastName: _lNameController.text,
+        mobile: _mNumberController.text,
       );
-      await AuthController.updateUserData(model);
 
+      await AuthController.updateUserData(model);
       Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
-      showSnackBarMassage(context, 'Profile updated successfully');
+      showSnackBarMassage(context, 'Successfully Updated');
     } else {
       showSnackBarMassage(context, response.errorMessage!);
     }

@@ -21,7 +21,6 @@ class _CustomToolbarState extends State<CustomToolbar> {
 
   @override
   Widget build(BuildContext context) {
-    final profilePhoto = AuthController.userModel!.photo;
     return AppBar(
       //automaticallyImplyLeading: false,
       title: GestureDetector(
@@ -35,19 +34,24 @@ class _CustomToolbarState extends State<CustomToolbar> {
           spacing: 8,
           children: [
             CircleAvatar(
-              //backgroundImage: AssetImage('assets/images/ruhulaminkhan.jpg'),
-              child: profilePhoto.isNotEmpty ? Image.memory(jsonDecode(profilePhoto)) : Icon(Icons.person),
+              backgroundImage: AssetImage('assets/images/ruhulaminkhan.jpg'),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AuthController.userModel?.fullName ?? ' ',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.normal),
+                  AuthController.userModel?.fullName ?? '',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
-                  AuthController.userModel?.email ?? ' ',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
+                  AuthController.userModel?.email ?? '',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal
+                  ),
                 ),
               ],
             ),
@@ -60,6 +64,6 @@ class _CustomToolbarState extends State<CustomToolbar> {
 
   Future<void> _logOut() async {
     await AuthController.clearUserData();
-    Navigator.pushNamedAndRemoveUntil(context, '/login', (predicate) => false);
+    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
   }
 }

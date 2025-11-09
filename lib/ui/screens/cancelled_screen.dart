@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
+import 'package:task_manager/data/utils/urls.dart';
 import 'package:task_manager/ui/widget/screen_background.dart';
+import 'package:task_manager/ui/widget/snackbar_massage.dart';
 import 'package:task_manager/ui/widget/task_card.dart';
-import 'package:task_manager/ui/widget/task_statue_counting.dart';
-
-import '../../data/models/task_model.dart';
-import '../../data/utils/urls.dart';
-import '../widget/snackbar_massage.dart';
 
 class CancelledScreen extends StatefulWidget {
   const CancelledScreen({super.key});
@@ -36,8 +34,8 @@ class _CancelledScreenState extends State<CancelledScreen> {
 
     if (response.isSuccess) {
       List<TaskModel> list = [];
-      for (Map<String, dynamic> jsonData in response.responseData['data']) {
-        list.add(TaskModel.fromJson(jsonData));
+      for (Map<String, dynamic> item in response.responseData['data']) {
+        list.add(TaskModel.fromJson(item));
       }
       _cancelledTaskList = list;
     } else {
