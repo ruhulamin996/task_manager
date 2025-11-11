@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
 import 'package:task_manager/data/utils/urls.dart';
+import 'package:task_manager/ui/controller/task_provider.dart';
 import 'package:task_manager/ui/widget/screen_background.dart';
 import 'package:task_manager/ui/widget/snackbar_massage.dart';
 import 'package:task_manager/ui/widget/task_card.dart';
@@ -14,35 +16,13 @@ class ProgressScreen extends StatefulWidget {
 }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-  bool _loadingTaskProgress = false;
-  List<TaskModel> _progressTaskList = [];
+
+  late final progressScreenProvider = context.read<TaskProvider>();
 
   @override
   void initState() {
     super.initState();
-    _getProgressTask();
-  }
-
-  Future<void> _getProgressTask() async {
-    _loadingTaskProgress = true;
-    setState(() {});
-
-    final ApiResponse response = await ApiCaller.getRequest(
-      url: Urls.progressTaskListUrl,
-    );
-
-    if (response.isSuccess) {
-      List<TaskModel> list = [];
-      for (Map<String, dynamic> item in response.responseData['data']) {
-        list.add(TaskModel.fromJson(item));
-      }
-      _progressTaskList = list;
-    } else {
-      showSnackBarMassage(context, response.errorMessage!);
-    }
-
-    _loadingTaskProgress = false;
-    setState(() {});
+    progressScreenProvider.getProgressTask();
   }
 
   @override
@@ -55,21 +35,25 @@ class _ProgressScreenState extends State<ProgressScreen> {
             children: [
               const SizedBox(height: 10),
               Expanded(
-                child: Visibility(
-                  visible: _loadingTaskProgress == false,
-                  replacement: Center(child: CircularProgressIndicator()),
-                  child: ListView.separated(
-                    itemCount: _progressTaskList.length,
-                    itemBuilder: (context, index) {
-                      return TaskCard(
-                        taskModel: _progressTaskList[index],
-                        refreshParent: () {
-                          _getProgressTask();
+                child: Consumer<TaskProvider>(
+                  builder: (context, progressScreenProvider, child) {
+                    return Visibility(
+                      visible: progressScreenProvider.loadingProgress == false,
+                      replacement: Center(child: CircularProgressIndicator()),
+                      child: ListView.separated(
+                        itemCount: progressScreenProvider.progressTaskList.length,
+                        itemBuilder: (context, index) {
+                          return TaskCard(
+                            taskModel: progressScreenProvider.progressTaskList[index],
+                            refreshParent: () {
+                              progressScreenProvider.getProgressTask();
+                            },
+                          );
                         },
-                      );
-                    },
-                    separatorBuilder: (context, index) => SizedBox(height: 3),
-                  ),
+                        separatorBuilder: (context, index) => SizedBox(height: 3),
+                      ),
+                    );
+                  }
                 ),
               ),
             ],

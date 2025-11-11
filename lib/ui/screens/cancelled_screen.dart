@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager/data/models/task_model.dart';
 import 'package:task_manager/data/services/api_caller.dart';
 import 'package:task_manager/data/utils/urls.dart';
 import 'package:task_manager/ui/widget/screen_background.dart';
 import 'package:task_manager/ui/widget/snackbar_massage.dart';
 import 'package:task_manager/ui/widget/task_card.dart';
+
+import '../controller/task_provider.dart';
 
 class CancelledScreen extends StatefulWidget {
   const CancelledScreen({super.key});
@@ -15,35 +18,12 @@ class CancelledScreen extends StatefulWidget {
 
 class _CancelledScreenState extends State<CancelledScreen> {
 
-  bool _loadingTaskProgress = false;
-  List<TaskModel> _cancelledTaskList = [];
+  late final cancelledScreenProvider = context.read<TaskProvider>();
 
   @override
   void initState() {
     super.initState();
-    _getCancelledTask();
-  }
-
-  Future<void> _getCancelledTask() async {
-    _loadingTaskProgress = true;
-    setState(() {});
-
-    final ApiResponse response = await ApiCaller.getRequest(
-      url: Urls.cancelledTaskListUrl,
-    );
-
-    if (response.isSuccess) {
-      List<TaskModel> list = [];
-      for (Map<String, dynamic> item in response.responseData['data']) {
-        list.add(TaskModel.fromJson(item));
-      }
-      _cancelledTaskList = list;
-    } else {
-      showSnackBarMassage(context, response.errorMessage!);
-    }
-
-    _loadingTaskProgress = false;
-    setState(() {});
+    cancelledScreenProvider.getCancelledTask();
   }
 
   @override
@@ -56,23 +36,27 @@ class _CancelledScreenState extends State<CancelledScreen> {
             children: [
               const SizedBox(height: 10),
               Expanded(
-                child: Visibility(
-                  visible: _loadingTaskProgress == false,
-                  replacement: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  child: ListView.separated(
-                    itemCount: _cancelledTaskList.length,
-                    itemBuilder: (context, index) {
-                      return TaskCard(
-                        taskModel: _cancelledTaskList[index],
-                        refreshParent: (){
-                          _getCancelledTask();
-                        }
-                      );
-                    },
-                    separatorBuilder: (context, index) => SizedBox(height: 3),
-                  ),
+                child: Consumer<TaskProvider>(
+                  builder: (context, cancelledScreenProvider, child) {
+                    return Visibility(
+                      visible: cancelledScreenProvider.loadingProgress == false,
+                      replacement: Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                      child: ListView.separated(
+                        itemCount: cancelledScreenProvider.cancelledTaskList.length,
+                        itemBuilder: (context, index) {
+                          return TaskCard(
+                            taskModel: cancelledScreenProvider.cancelledTaskList[index],
+                            refreshParent: (){
+                              cancelledScreenProvider.getCancelledTask();
+                            }
+                          );
+                        },
+                        separatorBuilder: (context, index) => SizedBox(height: 3),
+                      ),
+                    );
+                  }
                 ),
               ),
             ],
